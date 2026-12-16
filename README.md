@@ -34,6 +34,15 @@ pixi install
 ```
 Full instructions are provided in https://sbss-toolkit.readthedocs.io/en/latest/user_guide/index.html
 
+## Publications
+
+SBSS has been used in the following studies:
+
+- Y. Bando, T. Nakamura, S. Fukayama, and S. Watanabe, "[Online Frontend System for Multi-Talker DSR Using Neural Blind Source Separation and Diarization](https://doi.org/10.1109/TASLPRO.2026.3711759)," *IEEE Transactions on Audio, Speech, and Language Processing*, vol. 34, pp. 3698–3713, 2026.
+- Y. Nozaki, K. Saijo, Y. Bando, and M. Onishi, "[Semi-Supervised Joint Separation and Diarization for Multichannel Noisy Speech Mixtures](https://www.isca-archive.org/interspeech_2026/nozaki26_interspeech.html)," *Interspeech*, 2026.
+- Y. Bando, S. Sakurai, Y. Nozaki, K. Imoto, and M. Onishi, "[End-to-End Iterative S5 System Based on TF-Locoformer and ATST-Frame](https://dcase.community/documents/challenge2026/technical_reports/DCASE2026_Bando_140_t4.pdf)," *DCASE Challenge Technical Report*, 2026. **(🏆 1st Place in DCASE 2026 Challenge Task 4)**
+- Y. Nozaki, S. Sakurai, Y. Bando, K. Saijo, K. Imoto, and M. Onishi, "[A Hybrid S5 System Based on Neural Blind Source Separation](https://dcase.community/documents/challenge2025/technical_reports/DCASE2025_Nozaki_83_t4.pdf)," *DCASE Challenge Technical Report*, 2025.
+
 ## Acknowledgement
 * Part of this software was developed in a project commissioned by the New Energy and Industrial Technology Development Organization (NEDO).
 * Part of this software was developed by using ABCI 3.0 provided by AIST and AIST Solutions.
