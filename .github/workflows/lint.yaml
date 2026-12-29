@@ -4,10 +4,16 @@ on:
   push:
     branches: ["main", "dev"]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   lint:
     name: Lint
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@v5
@@ -15,12 +21,12 @@ jobs:
           fetch-depth: 0
       - uses: prefix-dev/setup-pixi@v0.9.6
         with:
-          environments: gh-actions
+          environments: lint
       - name: Perform ruff
         run: |
-          pixi run -e gh-actions ruff check
-          pixi run -e gh-actions ruff format --check
+          pixi run -e lint ruff check
+          pixi run -e lint ruff format --check
       - name: Check license headers
         run: |
-          pixi run -e gh-actions pre-commit run render-license-header --all-files
-          pixi run -e gh-actions pre-commit run insert-license --all-files
+          pixi run -e lint pre-commit run render-license-header --all-files
+          pixi run -e lint pre-commit run insert-license --all-files
