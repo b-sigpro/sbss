@@ -29,7 +29,7 @@ make status
 ## Supervised training and evaluation
 
 ```sh
-make all inference_name=tf-locoformer
+make all tag=tfloco
 ```
 
 The default model uses one microphone, two sources, a 256-point STFT with a 64-sample hop, and four-second training segments. Validation uses full utterances with batch size one and shuffling. The default configuration requests four GPUs.
@@ -37,7 +37,7 @@ The default model uses one microphone, two sources, a 256-point STFT with a 64-s
 For model-parallel training (eight GPUs, model-parallel size two):
 
 ```sh
-make all train_path=models/pit/mp.tf-locoformer inference_name=mp.tf-locoformer inference_args='parallel_size=1'
+make all train_path=models/pit/mp.tf-locoformer tag=mp-tfloco inference_args='parallel_size=1'
 ```
 
 The inference override disables model parallelism only when loading the checkpoint for inference; it does not change training. Each inference process uses a single GPU. The recipe explicitly selects the first microphone with `--max_n_mic=1`.
@@ -53,6 +53,7 @@ To evaluate an existing trained model, run `make stage5` with the same options a
 | `duration` | `32000` | Excerpt length for unsupervised HDF5 generation. |
 | `train_path` | `models/pit/tf-locoformer` | Training configuration and checkpoint directory (supervised mode). |
 | `inference_args` | empty | Additional supervised inference arguments, including config overrides. |
+| `tag` | `tfloco` | Prefix for the generated inference run name. |
 | `inference_name` | generated | Name of the inference run. |
 | `cmd` | `aiaccel-job local` | Job execution command (or `JOB_COMMAND`). |
 | `job_ops` | empty | Additional job options. |
