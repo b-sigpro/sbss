@@ -34,6 +34,17 @@ pixi install
 ```
 Full instructions are provided in https://sbss-toolkit.readthedocs.io/en/latest/user_guide/index.html
 
+## License
+
+SBSS is licensed under the [MIT License](LICENSE). Additional license notices apply to the following components:
+
+| Component | Path | License |
+| --- | --- | --- |
+| [BEATs](https://github.com/microsoft/unilm/blob/master/beats/README.md) | [`sbss/third/beats/`](sbss/third/beats/) | [MIT](LICENSE-BEATS) |
+| [TF-Locoformer](https://github.com/merlresearch/tf-locoformer) | [`sbss/sup/nn/locoformer.py`](sbss/sup/nn/locoformer.py) (reimplementation) | [MIT](LICENSE) AND [Apache-2.0](LICENSE-TF-LOCOFORMER) |
+
+Please refer to the linked license files before reusing or redistributing these components.
+
 ## Publications
 
 SBSS has been used in the following studies:

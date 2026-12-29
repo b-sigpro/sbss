@@ -1,0 +1,12 @@
+_base_: ../globals.yaml
+
+n_mixtures:
+  tr: 20000
+  cv: 5000
+  tt: 3000
+
+n_mics: 2
+n_fft: 512
+hop_length: 128
+
+blacklist: []

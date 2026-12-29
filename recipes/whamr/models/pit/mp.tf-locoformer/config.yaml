@@ -1,0 +1,16 @@
+_base_: ../base_tf-locoformer.yaml
+
+parallel_size: 2
+n_gpus: 8
+walltime: "48:0:0"
+
+datamodule:
+  _target_: sbss.common.datamodules.ModelParallelSingleDataModule
+  parallel_size: ${parallel_size}
+
+  batch_size: ${eval:"4 // (${n_gpus} // ${parallel_size})"}
+
+task:
+  separator:
+    _target_: sbss.sup.separators.modelparallel.tf_locoformer.ModelParallelTFLocoformer
+    parallel_size: ${parallel_size}
