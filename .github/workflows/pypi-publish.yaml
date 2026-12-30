@@ -12,6 +12,8 @@ concurrency:
 jobs:
   check_commits:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     outputs:
       has_changes: ${{ steps.check_commits.outputs.has_changes }}
       version: ${{ steps.get_version.outputs.version }}
