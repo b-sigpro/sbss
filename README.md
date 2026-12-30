@@ -34,6 +34,16 @@ pixi install
 ```
 Full instructions are provided in https://sbss-toolkit.readthedocs.io/en/latest/user_guide/index.html
 
+## Recipes
+
+Example experiment recipes are available under `recipes/`:
+
+- **[Spatialized WSJ0-2mix](recipes/sp_wsj02mix/)** – Multichannel blind speech separation using neural FCA/FastFCA.
+- **[WHAMR!](recipes/whamr/)** – Noisy reverberant speech separation using TF-Locoformer and PIT.
+- **[DCASE 2026 Task 4](recipes/dcase2026_task4/)** – Spatial semantic segmentation of sound scenes using TF-Locoformer and ATST-Frame.
+
+Dataset preparation and experiment execution require the corresponding datasets and recipe-specific configuration.
+
 ## License
 
 SBSS is licensed under the [MIT License](LICENSE). Additional license notices apply to the following components:
@@ -41,6 +51,7 @@ SBSS is licensed under the [MIT License](LICENSE). Additional license notices ap
 | Component | Path | License |
 | --- | --- | --- |
 | [BEATs](https://github.com/microsoft/unilm/blob/master/beats/README.md) | [`sbss/third/beats/`](sbss/third/beats/) | [MIT](LICENSE-BEATS) |
+| [ATST-Frame](https://github.com/Audio-WestlakeU/audiossl) | [`sbss/third/atst_frame/`](sbss/third/atst_frame/) | [MIT](LICENSE-ATST) |
 | [TF-Locoformer](https://github.com/merlresearch/tf-locoformer) | [`sbss/sup/nn/locoformer.py`](sbss/sup/nn/locoformer.py) (reimplementation) | [MIT](LICENSE) AND [Apache-2.0](LICENSE-TF-LOCOFORMER) |
 
 Please refer to the linked license files before reusing or redistributing these components.

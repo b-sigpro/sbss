@@ -1,0 +1,8 @@
+_base_: ../sub.tf-locoformer.atst/config.yaml
+
+task:
+  separator:
+    n_blocks: 9
+
+    output_layers: [2, 5, 8]
+    atst_layers: [2, 5]

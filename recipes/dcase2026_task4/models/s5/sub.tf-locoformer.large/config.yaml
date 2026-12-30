@@ -1,0 +1,7 @@
+_base_: ../sub.tf-locoformer/config.yaml
+
+task:
+  separator:
+    n_blocks: 9
+
+    output_layers: [2, 5, 8]

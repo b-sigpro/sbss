@@ -5,6 +5,8 @@ dummy/
 hdf5/
 !recipes/**/*.py
 !recipes/**/*config.yaml
+!recipes/**/base*.yaml
+!recipes/**/README.md
 !recipes/**/Makefile
 !recipes/**/*.mk
 recipes/**/merged_config.yaml
@@ -218,6 +220,9 @@ cython_debug/
 # pixi environments
 .pixi/*
 !.pixi/config.toml
+
+# External DCASE 2026 Task 4 baseline (local setup only)
+/sbss/third/dcase2026_task4_baseline/
 
 # license
 .license-header.txt

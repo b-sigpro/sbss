@@ -1,0 +1,132 @@
+_base_:
+  - ${resolve_pkg_path:aiaccel.torch.apps.config}/train_ddp.yaml
+  - ../../metadata/label_names.yaml
+
+n_gpus: 8
+walltime: "12:0:0"
+
+sr: 32000
+n_fft: 1024
+hop_length: 512
+
+n_mic: 4
+n_src: 5
+n_class: 18
+
+trainer:
+  max_epochs: 200
+  gradient_clip_val: 1.0
+  sync_batchnorm: True
+
+  benchmark: True
+  use_distributed_sampler: False
+
+  precision: bf16-mixed
+
+  callbacks:
+    - _target_: lightning.pytorch.callbacks.LearningRateMonitor
+      logging_interval: "epoch"
+    - _target_: lightning.pytorch.callbacks.ModelCheckpoint
+      filename: "{epoch:04d}"
+      save_top_k: -1
+      save_last: True
+    - _target_: aiaccel.torch.lightning.callbacks.NoBufferEMAWeightAveraging
+    - _target_: sbss.s5.callbacks.sep_visualizer.SeparationVisualizerCallback
+      n_fft: ${n_fft}
+      hop_length: ${hop_length}
+    - _target_: sbss.s5.callbacks.soundclass_visualizer.SoundClassVisualizerCallback
+      label_names: ${label_names}
+
+datamodule:
+  _target_: aiaccel.torch.lightning.datamodules.SingleDataModule
+
+  train_dataset_fn:
+    _partial_: true
+    _convert_: partial
+    _target_: sbss.s5.datasets.DCASE2026Task4BaselineDataset
+    config:
+      mode: generate
+      spatial_sound_scene:
+        duration: 10.0
+        sr: ${sr}
+        max_event_overlap: 3
+        max_event_dur: 10.0
+        ref_db: -55
+        foreground_dir: ./data/dev_set/sound_event/train
+        background_dir: ./data/dev_set/noise/train
+        interference_dir: ./data/dev_set/interference/train
+        room_config:
+          module: sbss.third.dcase2026_task4_baseline.spatial_audio_synthesizer.room
+          main: SofaRoom
+          args:
+            path: ./data/dev_set/room_ir/train
+            direct_range_ms: [6, 50]
+      dupse_rate: 0.5
+      dupse_min_angle: 60.0
+      max_n_dupse: 2
+      dupse_exclusion_folder_depth: 1
+      snr_range: [5, 20]
+      nevent_range: [0, 3] # separation model does not train with 0 SEs
+      ninterference_range: [0, 2]
+      inteference_snr_range: [0, 15]
+      dataset_length: 10112
+      shuffle_label: true
+      fg_return:
+        dry: true
+        dry_channel: 0
+        metadata: true
+
+  val_dataset_fn:
+    _partial_: true
+    _convert_: partial
+    _target_: sbss.s5.datasets.DCASE2026Task4BaselineDataset
+    config:
+      mode: metadata
+      metadata_list: ./data/dev_set/metadata/valid.json
+      fg_return:
+        dry: true
+        dry_channel: 0
+        metadata: true
+      sr: ${sr}
+
+  common_args:
+    n_sources: ${n_src}
+    label_set: dcase2026t4
+    return_source: true
+    label_vector_mode: stack
+    silence_label_mode: zeros
+    return_meta: false
+
+  batch_size: ${eval:"8 // ${n_gpus}"}
+  num_workers: 4
+
+task:
+  _target_: sbss.s5.tasks.s5_task_nocls.S5Task
+  n_src: ${n_src}
+  n_class: ${n_class}
+  n_fft: ${n_fft}
+  hop_length: ${hop_length}
+  label_names: ${label_names}
+
+  separator:
+    _target_: sbss.s5.models.tf_locoformer.TFLocoformer
+    n_src: ${n_src}
+    n_class: ${n_class}
+    n_mic: ${n_mic}
+    n_mic_out: 1
+
+  optimizer_config:
+    _target_: aiaccel.torch.lightning.OptimizerConfig
+    optimizer_generator:
+      _partial_: True
+      _target_: torch.optim.AdamW
+      lr: 1.e-3
+      weight_decay: 1.e-2
+    schedulers:
+      - scheduler_generator:
+          _partial_: True
+          _target_: torch.optim.lr_scheduler.LinearLR
+          start_factor: 1.e-3
+          end_factor: 1.0
+          total_iters: 20000
+        interval: step

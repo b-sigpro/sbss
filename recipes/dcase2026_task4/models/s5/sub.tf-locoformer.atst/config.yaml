@@ -1,0 +1,15 @@
+_base_: ../sub.tf-locoformer/config.yaml
+
+
+task:
+  separator:
+    _target_: sbss.s5.models.tf_locoformer_atst.ModelParallelTFLocoformerATST
+    sr: ${sr}
+    n_fft: ${n_fft}
+    hop_length: ${hop_length}
+
+    apply_atst_to_input: True
+    atst_layers: [3, 4]
+
+    atstframe_path: ${oc.env:ATSTFRAME_PATH}
+    atst_dropout: 0.1

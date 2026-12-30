@@ -1,0 +1,34 @@
+_base_: ../base_tf-locoformer.yaml
+
+walltime: "24:0:0"
+
+parallel_size: 2
+n_gpus: 16
+
+datamodule:
+  _target_: sbss.common.datamodules.ModelParallelSingleDataModule
+  parallel_size: ${parallel_size}
+
+  train_dataset_fn:
+    _target_: sbss.s5.datasets.ModelParallelDCASE2026Task4BaselineDataset
+
+  val_dataset_fn:
+    _target_: sbss.s5.datasets.ModelParallelDCASE2026Task4BaselineDataset
+
+  common_args:
+    parallel_size: ${parallel_size}
+
+  batch_size: ${eval:"8 // (${n_gpus} // ${parallel_size})"}
+
+task:
+  _target_: sbss.s5.tasks.s5_task_nocls.ModelParallelS5Task
+  parallel_size: ${parallel_size}
+
+  loss_weight:
+    sep: 1.0
+    cls: 10.0
+
+  separator:
+    _target_: sbss.s5.models.tf_locoformer.ModelParallelTFLocoformer
+    parallel_size: ${parallel_size}
+    output_layers: [3, 4, 5]

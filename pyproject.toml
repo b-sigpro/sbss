@@ -20,6 +20,7 @@ dependencies = [
     "natsort",
     "numpy",
     "omegaconf>=2.4.0",
+    "python-sofa>=0.2.0,<0.3",
     "pyyaml",
     "resampy",
     "rich",
@@ -30,6 +31,7 @@ dependencies = [
     "torchaudio",
     "torchmetrics",
     "torchvision",
+    "transformers==4.49.0",
 ]
 
 dynamic = ["version"]
@@ -39,6 +41,9 @@ source = "vcs"
 
 [project.urls]
 Home = "https://ybando.jp"
+
+[tool.hatch.build]
+exclude = ["/sbss/third/dcase2026_task4_baseline/"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["sbss"]

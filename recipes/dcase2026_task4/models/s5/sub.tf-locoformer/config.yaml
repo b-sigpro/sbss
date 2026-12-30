@@ -1,0 +1,20 @@
+_base_: ../tf-locoformer.mp/config.yaml
+
+parallel_size: 4
+n_gpus: 32
+
+walltime: "30:0:0"
+
+trainer:
+  max_epochs: 400
+
+task:
+  _target_: sbss.s5.tasks.s5_task_nocls.ModelParallelS5Task
+  separator:
+    _target_: sbss.s5.models.tf_locoformer.ModelParallelTFLocoformer
+
+    output_layers: [3, 4, 5]
+
+  loss_weight:
+    sep: 1.0
+    cls: 0.1
