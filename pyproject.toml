@@ -10,7 +10,7 @@ license = { file = "LICENSE" }
 description = "Scalable Blind Source Separation Toolkit"
 
 dependencies = [
-    "aiaccel>=2026.6.0",
+    "aiaccel>=2026.12.1",
     "einops",
     "hydra-core",
     "kornia",

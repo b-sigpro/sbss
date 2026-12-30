@@ -1,0 +1,111 @@
+_base_: ${resolve_pkg_path:aiaccel.torch.apps.config}/train_ddp.yaml
+
+seed: 42
+
+n_gpus: 4
+walltime: 24:0:0
+
+sr: 8000
+n_fft: 256
+hop_length: 64
+
+n_src: 2
+n_mic: 1
+
+checkpoint_filename: last.ckpt
+
+trainer:
+  max_epochs: 150
+  gradient_clip_val: 5.0
+  sync_batchnorm: True
+  
+  benchmark: True
+  use_distributed_sampler: False
+
+  precision: bf16-mixed
+
+  val_check_interval: 0.5
+  
+  strategy:
+    _target_: lightning.pytorch.strategies.DDPStrategy
+    process_group_backend: "nccl"
+    gradient_as_bucket_view: True
+    bucket_cap_mb: 50
+
+  callbacks:
+    - _target_: aiaccel.torch.lightning.callbacks.NoBufferEMAWeightAveraging
+    - _target_: lightning.pytorch.callbacks.ModelCheckpoint
+      filename: "{epoch:04d}"
+      save_last: True
+    - _target_: sbss.sup.callbacks.SeparationVisualizerCallback
+      vmax_mode: local
+    - _target_: lightning.pytorch.callbacks.LearningRateMonitor
+      logging_interval: "epoch"
+
+hdf5_prefix: ${working_directory}/../../../hdf5/supervised.mix_both_reverb
+datamodule:
+  _target_: aiaccel.torch.lightning.datamodules.SingleDataModule
+  train_dataset_fn:
+    _partial_: True
+    _target_: sbss.sup.datasets.WavHDF5Dataset
+    dataset_path: ${hdf5_prefix}.tr.hdf5
+    grp_list: ${hdf5_prefix}.tr.json
+    duration: ${eval:"4*${sr}"}
+
+  val_dataset_fn:
+    _partial_: True
+    _target_: sbss.sup.datasets.WavHDF5Dataset
+    dataset_path: ${hdf5_prefix}.cv.hdf5
+    grp_list: ${hdf5_prefix}.cv.json
+    duration: null
+
+  common_args:
+    n_src: ${n_src}
+    n_mic: ${n_mic}
+
+  batch_size: ${eval:"4 // ${n_gpus}"}
+  val_batch_size: 1
+  val_shuffle: True
+  num_workers: 16
+
+task:
+  _target_: sbss.pit.tasks.PITTask
+  n_fft: ${n_fft}
+  hop_length: ${hop_length}
+  norm_type: "wav"
+  
+  criterion:
+    _target_: sbss.sup.losses.sdr_loss.SISDRLoss
+    
+  separator:
+    _target_: sbss.sup.separators.tf_locoformer.TFLocoformer
+    n_src: ${n_src}
+    n_mic: 1
+    dim_feedforward: 192
+    kernel_size: 8
+    output_layers: [5]
+
+  optimizer_config:
+    _target_: aiaccel.torch.lightning.OptimizerConfig
+    optimizer_generator:
+      _partial_: True
+      _target_: torch.optim.AdamW
+      lr: 1.e-3
+      weight_decay: 1.e-2
+    schedulers:
+      - scheduler_generator:
+          _partial_: True
+          _target_: torch.optim.lr_scheduler.LinearLR
+          start_factor: 1.e-3
+          end_factor: 1.0
+          total_iters: 4000
+        interval: step
+
+      - scheduler_generator:
+          _partial_: True
+          _target_: torch.optim.lr_scheduler.ReduceLROnPlateau
+          mode: max
+          factor: 0.5
+          patience: 3
+        interval: epoch
+        monitor: validation/si-sdr

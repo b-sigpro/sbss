@@ -24,6 +24,7 @@ make = ">=4.4"
 cmake = "*"
 pre-commit = "*"
 ruff = "*"
+pytest = "*"
 
 # mpi
 openmpi = { version = "4.1.*" }

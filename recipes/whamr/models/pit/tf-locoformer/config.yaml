@@ -1,0 +1,4 @@
+_base_: ../base_tf-locoformer.yaml
+
+n_gpus: 4
+walltime: "48:0:0"

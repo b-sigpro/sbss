@@ -20,3 +20,7 @@ jobs:
         run: |
           pixi run -e gh-actions ruff check
           pixi run -e gh-actions ruff format --check
+      - name: Check license headers
+        run: |
+          pixi run -e gh-actions pre-commit run render-license-header --all-files
+          pixi run -e gh-actions pre-commit run insert-license --all-files
