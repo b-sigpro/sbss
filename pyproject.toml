@@ -31,7 +31,6 @@ dependencies = [
     "torchaudio",
     "torchmetrics",
     "torchvision",
-    "transformers==4.49.0",
 ]
 
 dynamic = ["version"]
