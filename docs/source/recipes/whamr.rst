@@ -44,7 +44,7 @@ Training and inference
 
 Run the standard TF-Locoformer experiment::
 
-    make all inference_name=tf-locoformer
+    make all tag=tfloco
 
 The supplied configuration requests four GPUs and uses one microphone,
 two sources, a 256-point STFT, a 64-sample hop and four-second training segments. Validation uses full
@@ -52,7 +52,7 @@ utterances with batch size one and shuffling.
 
 For model-parallel training with eight GPUs and parallel size two::
 
-    make all train_path=models/pit/mp.tf-locoformer inference_name=mp.tf-locoformer inference_args='parallel_size=1'
+    make all train_path=models/pit/mp.tf-locoformer tag=mp-tfloco inference_args='parallel_size=1'
 
 The override applies only during inference, allowing each inference process
 to run on a single GPU. The supervised recipe selects the first microphone
@@ -86,6 +86,9 @@ Configurable Make variables
    * - ``inference_args``
      - empty
      - Additional supervised inference arguments.
+   * - ``tag``
+     - ``tfloco``
+     - Prefix for the generated inference run name.
    * - ``inference_name``
      - generated
      - Inference run identifier.
