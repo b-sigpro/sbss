@@ -44,6 +44,17 @@ The inference override disables model parallelism only when loading the checkpoi
 
 To evaluate an existing trained model, run `make stage5` with the same options and an appropriate `inference_name`. Keep the name fixed across separate stage invocations to reuse results.
 
+## Results
+
+All scores are in dB.
+
+| Model | Split | SDR | SDRi | SI-SDR | SI-SDRi |
+| --- | --- | ---: | ---: | ---: | ---: |
+| TF-Locoformer | Validation (cv) | 13.43 | 16.58 | 12.57 | 18.39 |
+| TF-Locoformer (model parallel) | Validation (cv) | 13.39 | 16.54 | 12.45 | 18.27 |
+| TF-Locoformer | Test (tt) | 13.76 | 17.25 | 12.85 | 18.98 |
+| TF-Locoformer (model parallel) | Test (tt) | 13.75 | 17.23 | 12.76 | 18.88 |
+
 ## Make variables
 
 | Variable | Default | Description |
