@@ -77,7 +77,7 @@ class JdAviTask(OptimizerLightningModule):
         self.beta = beta
 
     def forward(self, wav: torch.Tensor, out_ch: int = 0) -> torch.Tensor:
-        self.istft = InverseSpectrogram(n_fft=512, hop_length=128).cuda()
+        self.istft = InverseSpectrogram(n_fft=512, hop_length=128).to(wav.device)
         xraw: torch.Tensor = self.stft(wav)  # [B, M, F, T]
         xpwr = xraw.abs().square().clip(1e-6)
         x = xraw / xpwr.mean(dim=(1, 2, 3), keepdim=True).sqrt()

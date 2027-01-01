@@ -78,13 +78,4 @@ $(inference_path)/.5_evaluate_sisdr.%.done: | $(inference_path)/.4_inference.%.d
 scores:
 	python ./scripts/summarize_scores.py $(inference_name)
 
-# clean
-clean:
-	-rm -r \
-		./data \
-		./hdf5/* \
-		./jobs
-
-	-rm .*.done
-
 include ../globals.mk

@@ -73,6 +73,8 @@ class ResLinearDecoder(nn.Module):
         z : [B, D, N, T]
         """
 
+        z = z.contiguous().clone()
+
         if self.dim_latent_noi is not None:
             z[:, self.dim_latent_noi :, -self.n_noi :, :] = 0.0
 

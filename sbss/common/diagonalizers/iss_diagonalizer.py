@@ -59,7 +59,7 @@ class ISSDiagonalizer(nn.Module):
 
         V = torch.einsum("...kt,...mt,...nt->...kmn", r.clip(self.eps3), x, x.conj()) / T
         trV = torch.einsum("...mm->...", V)[..., None, None].real
-        V = V + trV.maximum(torch.ones_like(trV)).to(V.dtype) * self.eps * torch.eye(M, device="cuda")
+        V = V + trV.maximum(torch.ones_like(trV)).to(V.dtype) * self.eps * torch.eye(M, device=x.device)
 
         for _ in range(self.n_iter):
             for k in range(M):

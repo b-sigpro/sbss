@@ -28,7 +28,7 @@ class XtVisualizerCallback(lt.Callback):
     """
 
     def on_validation_start(self, trainer: lt.Trainer, pl_module: Any, tag: str = "training"):
-        if not hasattr(pl_module, "dump"):
+        if getattr(pl_module, "dump", None) is None:
             return
 
         dump = pl_module.dump

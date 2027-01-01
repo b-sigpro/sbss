@@ -32,9 +32,9 @@ class ApproxBernoulli(RelaxedBernoulli):
 
 def cmvlgamma(nu, M):
     lp = M * (M - 1) / 2 * torch.log(torch.tensor(torch.pi)) + torch.lgamma(
-        nu[..., None] - torch.arange(M, device="cuda")
+        nu[..., None] - torch.arange(M, device=nu.device)
     ).sum(-1)
-    return lp.to("cuda")
+    return lp
 
 
 class ComplexWishart(ExponentialFamily):

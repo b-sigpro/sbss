@@ -96,12 +96,4 @@ $(inference_path)/.5_dump_eval_results_json.done: | $(inference_path)/.4_inferen
 scores:
 	python ./scripts/summarize_scores.py $(inference_path)
 
-# clean
-clean:
-	-rm -r \
-		./hdf5/* \
-		./jobs
-
-	-rm .*.done
-
 include ../globals.mk

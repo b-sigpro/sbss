@@ -119,6 +119,10 @@ skip-stage5:
 	touch $(stage5_dependencies)
 
 
+# clean
+clean:
+	git clean -xdi
+
 # help
 help:
 	@echo "Usage: make [TARGET]"
@@ -128,7 +132,7 @@ help:
 	@echo "  status                 Print selected variables (from PRINT_VARIABLES)"
 	@echo "  stageN                 Run each processing stage (N=0-5)"
 	@echo "  skip-stageN            Skip stageN by touching dependencies (N=0-5)"
-	@echo "  clean                  Clean generated .done files (if implemented)"
+	@echo "  clean                  Interactively remove untracked and ignored files"
 	@echo "  help                   Show this help message"
 	@echo ""
 	@echo "Example:"

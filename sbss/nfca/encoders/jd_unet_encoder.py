@@ -187,7 +187,7 @@ class JdUNetEncoder(nn.Module):
         # pre-convolution
         h = self.cnv0(h)
 
-        xt, Q = None, torch.tile(torch.eye(M, dtype=torch.complex64, device="cuda"), [B, F, 1, 1])  # [B, F, K, M, M]
+        xt, Q = None, torch.tile(torch.eye(M, dtype=torch.complex64, device=x.device), [B, F, 1, 1])  # [B, F, K, M, M]
         h, r = self.cnv_list[0](h)
         for cnv in self.cnv_list[1:]:  # type: ignore
             Q, xt = self.diagonalizer(r, Q, x)

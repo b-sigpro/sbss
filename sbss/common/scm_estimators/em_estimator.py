@@ -35,7 +35,7 @@ class EmEstimator(nn.Module):
 
         eI = self.eps * torch.eye(M, dtype=x.dtype, device=x.device)
 
-        H = torch.tile(torch.eye(M, device="cuda"), [B, F, N, 1, 1])
+        H = torch.tile(torch.eye(M, device=x.device), [B, F, N, 1, 1])
         for _ in range(self.n_iter if n_iter is None else n_iter):
             # calculate PSD
             Yk = torch.einsum("bfkt,bfkmn->bftkmn", lm, H)  # [B, F, T, K, M, M]

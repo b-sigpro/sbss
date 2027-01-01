@@ -9,7 +9,7 @@ train_path := models/nfastfca/unet
 
 tag := nfastfca
 inference_name := $(tag)_$(shell date +"%Y-%m-%d-%H-%M-%S")_$(shell tr -dc 'a-z0-9' </dev/urandom | head -c 4)
-inference_command := python -m sbss.nfca.pipelines.separate batch $(train_path) $$src_path $$dst_path
+inference_command := python -m sbss.nfca.pipelines.separate batch $$train_path $$src_path $$dst_path
 inference_path := results/$(inference_name)
 
 # constants
@@ -64,6 +64,7 @@ stage4_dependencies = \
 
 $(inference_path)/.4_inference.%.done: | stage3
 	n_tasks=$(shell find $*/mix -name "*.wav" | wc -l) && \
+	train_path=$(train_path) && \
 	src_path=$*/derev/ && \
 	dst_path=$(inference_path)/$* && \
 	$(cmd) gpu $(job_ops) --n_tasks=$$n_tasks $(inference_path)/jobs/4_inference.$*.log -- \
@@ -94,16 +95,5 @@ $(inference_path)/.5_evaluate_pesq.%.done: | $(inference_path)/.4_inference.%.do
 
 scores:
 	python ./scripts/summarize_scores.py $(inference_name)
-
-# clean
-clean:
-	-rm -r \
-		./tr \
-		./cv \
-		./tt \
-		./hdf5/* \
-		./jobs
-
-	-rm .*.done
 
 include ../globals.mk
