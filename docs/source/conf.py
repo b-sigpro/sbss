@@ -68,22 +68,12 @@ html_theme_options = {
             "url": "api_reference/index",
             "children": [
                 {
-                    "title": "Common Utilities",
-                    "url": "api_reference/common",
-                    "summary": "sbss.common",
-                },
-                {
-                    "title": "Neural FCA",
-                    "url": "api_reference/nfca",
-                    "summary": "sbss.nfca",
-                },
-                {
                     "title": "Supervised Separation",
                     "url": "api_reference/sup",
                     "summary": "sbss.sup",
                 },
                 {
-                    "title": "PIT",
+                    "title": "Permutation Invariant Training (PIT)",
                     "url": "api_reference/pit",
                     "summary": "sbss.pit",
                 },
@@ -92,9 +82,27 @@ html_theme_options = {
                     "url": "api_reference/s5",
                     "summary": "sbss.s5",
                 },
+                {
+                    "title": "Neural FCA",
+                    "url": "api_reference/nfca",
+                    "summary": "sbss.nfca",
+                },
+                {
+                    "title": "Common Utilities",
+                    "url": "api_reference/common",
+                    "summary": "sbss.common",
+                },
             ],
         },
-        {"title": "Recipes", "url": "recipes/index"},
+        {
+            "title": "Recipes",
+            "url": "recipes/index",
+            "children": [
+                {"title": "Spatialized WSJ0-2mix", "url": "recipes/sp_wsj02mix", "summary": "sp_wsj02mix"},
+                {"title": "WHAMR!", "url": "recipes/whamr", "summary": "whamr"},
+                {"title": "DCASE 2026 Task 4", "url": "recipes/dcase2026_task4", "summary": "dcase2026_task4"},
+            ],
+        },
     ],
     "github_url": "https://github.com/b-sigpro/sbss",
     "globaltoc_expand_depth": 1,
