@@ -42,7 +42,7 @@ make all train_path=models/pit/mp.tf-locoformer tag=mp-tfloco inference_args='pa
 
 The inference override disables model parallelism only when loading the checkpoint for inference; it does not change training. Each inference process uses a single GPU. The recipe explicitly selects the first microphone with `--max_n_mic=1`.
 
-To evaluate an existing trained model, run `make stage5` with the same options and an appropriate `inference_name`. Keep the name fixed across separate stage invocations to reuse results.
+To evaluate an existing trained model, run `make stage5` with the same options and an appropriate `inference_name`. Keep the name fixed across separate stage invocations to reuse results. Separated waveforms, job logs and evaluation results are stored under `results/<inference_name>/` by default.
 
 ## Results
 

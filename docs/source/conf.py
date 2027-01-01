@@ -50,6 +50,9 @@ source_suffix = {
 
 language = "en"
 
+# ATST-Frame imports transformers, which is not part of the docs environment.
+autodoc_mock_imports = ["transformers"]
+
 # -- HTML output -------------------------------------------------
 html_theme = "shibuya"
 html_show_sourcelink = False
@@ -73,6 +76,21 @@ html_theme_options = {
                     "title": "Neural FCA",
                     "url": "api_reference/nfca",
                     "summary": "sbss.nfca",
+                },
+                {
+                    "title": "Supervised Separation",
+                    "url": "api_reference/sup",
+                    "summary": "sbss.sup",
+                },
+                {
+                    "title": "PIT",
+                    "url": "api_reference/pit",
+                    "summary": "sbss.pit",
+                },
+                {
+                    "title": "S5",
+                    "url": "api_reference/s5",
+                    "summary": "sbss.s5",
                 },
             ],
         },

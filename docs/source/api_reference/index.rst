@@ -6,3 +6,6 @@ API Reference
 
     common
     nfca
+    sup
+    pit
+    s5

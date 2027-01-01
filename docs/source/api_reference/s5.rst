@@ -1,0 +1,91 @@
+S5
+==
+
+This package provides models and tasks for spatial semantic segmentation of
+sound scenes (S5), jointly separating sound sources and predicting their
+sound classes. It includes TF-Locoformer models with optional pretrained
+ATST-Frame features and model-parallel training.
+
+See :doc:`../recipes/dcase2026_task4` for the end-to-end recipe.
+
+Tasks
+-----
+
+.. currentmodule:: sbss.s5.tasks.s5_task_nocls
+
+.. autosummary::
+    :toctree: generated/
+
+    S5Task
+    ModelParallelS5Task
+
+
+Models
+------
+
+.. currentmodule:: sbss.s5.models.tf_locoformer
+
+.. autosummary::
+    :toctree: generated/
+
+    TFLocoformer
+    ModelParallelTFLocoformer
+
+.. currentmodule:: sbss.s5.models.tf_locoformer_atst
+
+.. autosummary::
+    :toctree: generated/
+
+    TFLocoformerATST
+    ModelParallelTFLocoformerATST
+
+
+Datasets
+--------
+
+These dataset adapters require the external DCASE 2026 Task 4 baseline,
+which is not bundled with SBSS. Follow the setup instructions in
+:doc:`../recipes/dcase2026_task4` before using them.
+
+.. py:class:: sbss.s5.datasets.DCASE2026Task4BaselineDataset
+
+    Adapts the baseline dataset to return the mixture waveform
+    (``wav_mix``), dry source waveforms (``wav_src``) and source labels
+    (``cls_tgt``) as float32 tensors. Accepts the same constructor arguments
+    as the baseline dataset.
+
+.. py:class:: sbss.s5.datasets.ModelParallelDCASE2026Task4BaselineDataset(*args, parallel_size=1, **kwargs)
+
+    Model-parallel variant of
+    :class:`~sbss.s5.datasets.DCASE2026Task4BaselineDataset`. Only the first
+    rank in each model-parallel group loads or generates the actual sample.
+    Set ``parallel_size`` to the same value as the model and training task.
+
+
+Lightning Callbacks
+-------------------
+
+.. currentmodule:: sbss.s5.callbacks.sep_visualizer
+
+.. autosummary::
+    :toctree: generated/
+
+    SeparationVisualizerCallback
+
+.. currentmodule:: sbss.s5.callbacks.soundclass_visualizer
+
+.. autosummary::
+    :toctree: generated/
+
+    SoundClassVisualizerCallback
+
+
+Inference
+---------
+
+.. currentmodule:: sbss.s5.pipelines.separate
+
+.. autosummary::
+    :toctree: generated/
+
+    SeparatePipeline

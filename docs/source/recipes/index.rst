@@ -8,3 +8,4 @@ This section introduces the dataset recipes bundled with SBSS.
 
    sp_wsj02mix
    whamr
+   dcase2026_task4
