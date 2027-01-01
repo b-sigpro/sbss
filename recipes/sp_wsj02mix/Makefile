@@ -25,7 +25,7 @@ INFERENCE_SPLITS = cv tt
 
 
 # stage 0: dataset preparation
-stage0_dependencies = hdf5/ .0_prepare_dataset.done
+stage0_dependencies = .0_prepare_dataset.done
 
 .0_prepare_dataset.done:
 	python ./scripts/0_prepare_dataset.py
@@ -52,7 +52,7 @@ stage1_dependencies = \
 stage2_dependencies = \
 	$(HDF5_SPLITS:%=.2_make_hdf5_unsupervised.$(data)_$(duration).%.done)
 
-.2_make_hdf5_unsupervised.$(data)_$(duration).%.done: | stage1
+.2_make_hdf5_unsupervised.$(data)_$(duration).%.done: | stage1 hdf5/
 	$(cmd) mpi --n_procs=40 $(job_ops) jobs/2_make_hdf5_unsupervised.$(data)_$(duration)/$*.log -- \
 		python ./scripts/2_make_hdf5_unsupervised.py $* --data=$(data) --duration=$(duration) --parallel
 	touch $@

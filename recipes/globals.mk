@@ -8,7 +8,7 @@ job_ops :=
 # general rules
 STAGES = stage0 stage1 stage2 stage3 stage4 stage5
 
-.PHONY: all clean status scores check-git $(STAGES) $(STAGES:%=skip-%) help
+.PHONY: all clean status scores check-git download_hf_model $(STAGES) $(STAGES:%=skip-%) help
 .NOTPARALLEL: stage3
 
 # general rules
@@ -25,17 +25,6 @@ status:
 	)
 	@echo ================================================================
 	
-check-git:
-	@if [ "$$AIACCEL_SKIP_CHECK_GIT" = "1" ]; then \
-		echo "AIACCEL_SKIP_CHECK_GIT=1 is set; skipping check-git."; \
-	else \
-		aiaccel-config check-git $(train_path)/config.yaml || { \
-			printf '\033[31m%s\033[0m\n' \
-				"ERROR: Uncommitted files detected. Please commit all files before running this command."; \
-			exit 1; \
-		}; \
-	fi
-
 # stage0: dataset preparation
 stage0: | $(common_pre_dependencies) .WAIT $(stage0_dependencies)
 	@echo -e "\033[1;34mStage0 finished\033[0m"
@@ -71,20 +60,27 @@ skip-stage2:
 	touch $(stage2_dependencies)
 
 
-# stage3: inference
-stage3_dependencies := $(train_path)/.train.done
+# stage3: model preparation
+stage3_dependencies ?= $(train_path)/.train.done
+stage3_dependencies_hf ?= stage1
+check_git_config = $(train_path)/config.yaml
+
+ifneq ($(filter hf://%,$(train_path)),)
+stage3_dependencies = $(stage3_dependencies_hf) download_hf_model
+check_git_config = $$(hf download "$(patsubst hf://%,%,$(train_path))" merged_config.yaml --quiet)
+endif
 
 stage3: | $(common_pre_dependencies) .WAIT $(stage3_dependencies)
 	@echo -e "\033[1;34mStage3 finished\033[0m"
 
-$(train_path)/.train.done: | stage2 $(train_path)/config.yaml
+%/.train.done: | stage2 %/config.yaml
 	@set -e; \
 	set -- \
-		$(train_path)/train.* \
-		$(train_path)/merged_config.yaml \
-		$(train_path)/checkpoints \
-		$(train_path)/events* \
-		$(train_path)/hparams.yaml; \
+		$*/train.* \
+		$*/merged_config.yaml \
+		$*/checkpoints \
+		$*/events* \
+		$*/hparams.yaml; \
 	existing=""; \
 	for file in "$$@"; do [ -e "$$file" ] && existing="$$existing $$file"; done; \
 	if [ -n "$$existing" ]; then \
@@ -93,15 +89,14 @@ $(train_path)/.train.done: | stage2 $(train_path)/config.yaml
 		case "$$ans" in y|Y) rm -r $$existing ;; *) echo "Aborted."; exit 1 ;; esac; \
 	fi
 	$(cmd) train $(job_ops) \
-		--n_gpus=$(shell aiaccel-config get-value $(train_path)/config.yaml n_gpus) \
-		--walltime=$(shell aiaccel-config get-value $(train_path)/config.yaml walltime) \
-		$(job_ops) $(train_path)/train.log -- \
-			python -m aiaccel.torch.apps.train $(train_path)/config.yaml
+		--n_gpus=$(shell aiaccel-config get-value $*/config.yaml n_gpus) \
+		--walltime=$(shell aiaccel-config get-value $*/config.yaml walltime) \
+		$(job_ops) $*/train.log -- \
+			python -m aiaccel.torch.apps.train $*/config.yaml
 	touch $@
 
 skip-stage3:
-	touch $(stage3_dependencies)
-
+	touch $(filter %.done,$(stage3_dependencies))
 
 # stage4: inference
 stage4: | $(common_pre_dependencies) .WAIT $(stage4_dependencies)
@@ -123,7 +118,21 @@ skip-stage5:
 clean:
 	git clean -xdi
 
-# help
+# utilities
+check-git:
+	@if [ "$$AIACCEL_SKIP_CHECK_GIT" = "1" ]; then \
+		echo "AIACCEL_SKIP_CHECK_GIT=1 is set; skipping check-git."; \
+	else \
+		aiaccel-config check-git "$(check_git_config)" || { \
+			printf '\033[31m%s\033[0m\n' \
+				"ERROR: Uncommitted files detected. Please commit all files before running this command."; \
+			exit 1; \
+		}; \
+	fi
+
+download_hf_model:
+	hf download "$(patsubst hf://%,%,$(train_path))"
+
 help:
 	@echo "Usage: make [TARGET]"
 	@echo ""

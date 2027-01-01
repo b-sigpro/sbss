@@ -22,7 +22,7 @@ include $(mode).mk
 
 
 # stage 0: dataset preparation
-stage0_dependencies = hdf5/ .0_prepare_dataset.done
+stage0_dependencies = .0_prepare_dataset.done
 
 .0_prepare_dataset.done:
 	python ./scripts/0_prepare_dataset.py
@@ -34,17 +34,20 @@ stage1_dependencies =
 
 
 # stage2: hdf5 generation
-.2_make_hdf5_unsupervised.$(data)_$(duration).%.done: | stage0
+.2_make_hdf5_unsupervised.$(data)_$(duration).%.done: | stage0 hdf5/
 	$(cmd) mpi --n_procs=4 $(job_ops) jobs/2_make_hdf5_unsupervised.$(data)_$(duration)/$*.log -- \
 		python ./scripts/2_make_hdf5_unsupervised.py $* --data=$(data) --duration=$(duration) --parallel
 	touch $@
 	
-.2_make_hdf5_supervised.$(data).%.done: | stage0
+.2_make_hdf5_supervised.$(data).%.done: | stage0 hdf5/
 	$(cmd) mpi --n_procs=4 $(job_ops) jobs/2_make_hdf5_supervised.$(data)/$*.log -- \
 		python ./scripts/2_make_hdf5_supervised.py $* --data=$(data) --parallel
 	touch $@
 
 
+
+# stage3: model preparation
+stage3_dependencies_hf = stage0
 
 # stage4: inference
 stage4_dependencies = \

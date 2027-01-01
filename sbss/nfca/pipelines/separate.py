@@ -21,7 +21,7 @@ import soundfile as sf
 
 @attrs.define(slots=False, field_transformer=reorder_fields)
 class SeparationPipeline(BasePipeline):
-    checkpoint_path: Path
+    checkpoint_path: str
     out_ch: int = 0
     device: str = "cuda"
 
